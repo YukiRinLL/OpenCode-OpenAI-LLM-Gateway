@@ -264,11 +264,47 @@ function sendChatSse(res, result) {
   ]);
 }
 
-function modelInfo(id) {
+const META_TTL_MS = 60 * 1000;
+let metaCache = { at: 0, models: null };
+
+// Live model metadata (pricing, limits, capabilities) as reported by the local OpenCode server.
+async function loadModelMeta() {
+  if (metaCache.models && Date.now() - metaCache.at < META_TTL_MS) return metaCache.models;
+  try {
+    const body = await opencodeRequest("/config/providers");
+    const provider = (body?.providers || []).find((p) => p.id === "fordllm");
+    if (provider?.models) metaCache = { at: Date.now(), models: provider.models };
+  } catch (err) {
+    console.error(`${LOG_PREFIX} failed to load model metadata: ${err.message}`);
+  }
+  return metaCache.models || {};
+}
+
+function modelInfo(id, meta) {
   const info = { id, object: "model", created: 0, owned_by: "fordllm" };
   if (UNAVAILABLE_MODELS.includes(id)) {
     info.available = false;
     info.status = "unavailable";
+  }
+  if (meta) {
+    info.name = meta.name;
+    // Values exactly as reported by OpenCode; the unit is not stated by the source.
+    info.pricing = {
+      input: meta.cost?.input,
+      output: meta.cost?.output,
+      cache_read: meta.cost?.cache?.read,
+      cache_write: meta.cost?.cache?.write,
+    };
+    info.context_window = meta.limit?.context;
+    info.max_output_tokens = meta.limit?.output;
+    info.capabilities = {
+      reasoning: meta.capabilities?.reasoning,
+      tool_call: meta.capabilities?.toolcall,
+      temperature: meta.capabilities?.temperature,
+      input_modalities: Object.keys(meta.capabilities?.input || {}).filter((k) => meta.capabilities.input[k]),
+      output_modalities: Object.keys(meta.capabilities?.output || {}).filter((k) => meta.capabilities.output[k]),
+    };
+    info.reasoning_efforts = Object.keys(meta.variants || {});
   }
   return info;
 }
@@ -383,11 +419,14 @@ async function handle(req, res) {
   if (req.method === "GET" && pathname === "/health") return json(res, 200, { status: "ok" });
   if (!authorized(req)) return error(res, 401, "Missing or invalid gateway API key", "authentication_error");
   if (req.method === "GET" && pathname === "/v1") return json(res, 200, { object: "gateway", endpoints: endpointCatalog() });
-  if (req.method === "GET" && pathname === "/v1/models") return json(res, 200, { object: "list", data: MODELS.map(modelInfo) });
+  if (req.method === "GET" && pathname === "/v1/models") {
+    const meta = await loadModelMeta();
+    return json(res, 200, { object: "list", data: MODELS.map((id) => modelInfo(id, meta[id])) });
+  }
   if (req.method === "GET" && pathname.startsWith("/v1/models/")) {
     const id = decodeURIComponent(pathname.slice("/v1/models/".length));
     if (!MODELS.includes(id)) return error(res, 404, `The model '${id}' does not exist`, "invalid_request_error", "model_not_found");
-    return json(res, 200, modelInfo(id));
+    return json(res, 200, modelInfo(id, (await loadModelMeta())[id]));
   }
   if (STANDARD_ENDPOINTS.some((endpoint) => endpointMatches(req.method, pathname, endpoint)) &&
       !endpointMatches(req.method, pathname, "GET /v1/models") &&

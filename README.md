@@ -11,6 +11,7 @@
 - `config.json`：当前实际运行配置
 - `gateway.key`：网关首次启动时自动生成并持久化的访问密钥，不应提交到 Git
 - `start-gateway.bat`：读取 `config.json` 并启动服务
+- `PRICING.md`：模型价格、上下文长度等信息
 - `README.md`：本说明文档
 
 ## 运行要求
