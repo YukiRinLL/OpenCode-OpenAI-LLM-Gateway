@@ -8,7 +8,7 @@ const crypto = require("crypto");
 const HOST = process.env.FORD_GATEWAY_HOST || "127.0.0.1";
 const PORT = Number(process.env.FORD_GATEWAY_PORT || 8000);
 const KEY_FILE = path.join(__dirname, "gateway.key");
-const MODEL_DEFAULT = process.env.FORD_GATEWAY_MODEL || "claude-haiku-latest";
+const MODEL_DEFAULT = process.env.FORD_GATEWAY_MODEL || "deepseek";
 const OPENCODE_HOST = "127.0.0.1";
 const OPENCODE_PORT = Number(process.env.FORD_OPENCODE_PORT || 4097);
 const REUSE_OPENCODE = process.env.FORD_REUSE_OPENCODE === "true";

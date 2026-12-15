@@ -51,7 +51,7 @@ http://127.0.0.1:8000/v1
 {
   "gatewayHost": "127.0.0.1",
   "gatewayPort": 8000,
-  "model": "claude-haiku-latest",
+  "model": "deepseek",
   "opencodePort": 4097,
   "reuseOpenCode": true
 }
@@ -60,7 +60,7 @@ http://127.0.0.1:8000/v1
 - `gatewayHost`：网关监听地址。
 - `gatewayPort`：OpenAI 兼容网关端口，默认 `8000`。
 - `gateway.key`：外部客户端访问网关时使用的 Bearer token，不是 FordLLM API key。文件不存在或为空时，网关首次启动会生成一个新的随机密钥；之后每次启动都会复用该文件中的密钥。
-- `model`：默认模型，当前为 `claude-haiku-latest`。
+- `model`：默认模型，当前为 `deepseek`（免费 on-prem 模型中，Artificial Analysis 智能指数最高的一个，详见 `PRICING.md`）。
 - `opencodePort`：网关启动的本机 OpenCode server 端口，默认 `4097`。
 - `reuseOpenCode`：为 `true` 时，如果 `opencodePort` 已有 OpenCode server 监听，网关直接复用它。
 
@@ -69,7 +69,7 @@ http://127.0.0.1:8000/v1
 ```text
 Base URL: http://127.0.0.1:8000/v1
 API Key: gateway.key 文件中的内容
-Model: claude-haiku-latest
+Model: deepseek
 ```
 
 ## 模型列表
@@ -137,7 +137,7 @@ GET/POST/DELETE /v1/assistants       Assistants
 
 ### 无法连接 FordLLM
 
-确认本机已连接 Ford 网络或 VPN，并且 OpenCode 可以正常使用 `fordllm/claude-haiku-latest`。
+确认本机已连接 Ford 网络或 VPN，并且 OpenCode 可以正常使用 `fordllm/deepseek`。
 
 ### `opencode` 命令找不到
 

@@ -1,7 +1,7 @@
 {
   "gatewayHost": "127.0.0.1",
   "gatewayPort": 8000,
-  "model": "claude-haiku-latest",
+  "model": "deepseek",
   "opencodePort": 4097,
   "reuseOpenCode": true
 }

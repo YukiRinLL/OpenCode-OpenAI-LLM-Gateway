@@ -40,10 +40,23 @@
 
 ## 选型参考
 
-这些建议只根据价格和参数判断，没有做过质量对比测试。
+下面的智能指数来自 Artificial Analysis 的 LLM Leaderboard（2026-12-15 查询，满分口径见其网站）。我没有自己做过质量对比测试，本地的两轮小题测试里 5 个免费模型的结果几乎一致，区分不出来。
 
-- 免费：`deepseek` 的上下文和最大输出都最大，适合长文本和 deep research。
-- 付费里最便宜：`gpt-luna` 和 `claude-haiku-latest`，价格相同。
+免费（on-prem）模型的智能指数：
+
+| 模型 ID | 对应的榜单条目 | 智能指数 |
+|---|---|---|
+| `deepseek` | DeepSeek V4.1 Flash 1017 (Max) | 32 |
+| `glm-flash` | GLM-5.3-Flash (Max) | 28 |
+| `mistral-latest` | Mistral Large 4 (High) | 26 |
+| `meta-latest` | Muse Spark Open (Xhigh) | 25 |
+| `qwen-latest` | Qwen4 35B A3B (Xhigh) | 25 |
+| `glm` | 榜单上没有 GLM-5.3（只有 GLM-5.4，指数 42，是不同版本） | 无数据 |
+
+- 免费里默认选 `deepseek`：有数据的免费模型里指数最高，上下文 524,288，最大输出 256,000。`glm` 没有数据，无法比较。
+- 付费里指数最高的是 `gemini-pro-latest`（Gemini 4 Neon，62）和 `gpt-sol`（GPT-6.2 Sol，57）。`gpt-luna`（GPT-6 Luna Max，28）的指数和 `glm-flash` 持平，价格并不比免费模型强。
+- 榜单上的条目名与 Ford 里的名字是我按名称对应的，推理强度档位也可能与实际调用不同。
+- 付费里最便宜：`gpt-luna` 和 `claude-haiku-latest`，价格相同。`claude-haiku-latest`（Claude Haiku 5.5 Max，37）比 `gpt-luna`（28）指数高。
 - 想接近原来的 `gpt-5-nano`：`gpt-luna`，同为 GPT 系列，也不支持 `temperature` 参数。
 
 ## 查询接口
