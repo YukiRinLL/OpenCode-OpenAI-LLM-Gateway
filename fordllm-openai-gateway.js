@@ -8,18 +8,25 @@ const crypto = require("crypto");
 const HOST = process.env.FORD_GATEWAY_HOST || "127.0.0.1";
 const PORT = Number(process.env.FORD_GATEWAY_PORT || 8000);
 const KEY_FILE = path.join(__dirname, "gateway.key");
-const MODEL_DEFAULT = process.env.FORD_GATEWAY_MODEL || "gpt-5-nano";
+const MODEL_DEFAULT = process.env.FORD_GATEWAY_MODEL || "claude-haiku-latest";
 const OPENCODE_HOST = "127.0.0.1";
 const OPENCODE_PORT = Number(process.env.FORD_OPENCODE_PORT || 4097);
 const REUSE_OPENCODE = process.env.FORD_REUSE_OPENCODE === "true";
 const OPENCODE_BASE = `http://${OPENCODE_HOST}:${OPENCODE_PORT}`;
 const LOG_PREFIX = "[gateway]";
 
-const MODELS = [
-  "claude-sonnet-latest", "deepseek", "fordllm-claude-latest",
+// Available models, verified with `opencode models fordllm` and a live test request (2026-12-15).
+const AVAILABLE_MODELS = [
+  "claude-haiku-latest", "claude-sonnet-latest", "deepseek", "fordllm-claude-latest",
   "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-pro-latest",
-  "gemma", "glm", "gpt-5", "gpt-5-mini", "gpt-5-nano",
+  "glm", "glm-flash", "gpt-luna", "gpt-sol", "gpt-terra",
+  "meta-latest", "mistral-latest", "qwen-latest",
 ];
+
+// Previously listed models that no longer work. Kept in the list but flagged unavailable.
+const UNAVAILABLE_MODELS = ["gemma", "gpt-5", "gpt-5-mini", "gpt-5-nano"];
+
+const MODELS = [...AVAILABLE_MODELS, ...UNAVAILABLE_MODELS];
 
 const SUPPORTED_ENDPOINTS = new Set([
   "GET /health",
@@ -218,6 +225,7 @@ async function complete(request) {
   if (!Array.isArray(request.messages) || request.messages.length === 0) throw new RequestError("messages must be a non-empty array");
   const selectedModel = modelId(request.model);
   if (!MODELS.includes(selectedModel)) throw new RequestError(`The model '${selectedModel}' does not exist`, "model_not_found");
+  if (UNAVAILABLE_MODELS.includes(selectedModel)) throw new RequestError(`The model '${selectedModel}' is no longer available`, "model_not_found");
   const session = await opencodeRequest("/session", { method: "POST", body: JSON.stringify({ title: "OpenAI gateway request" }) });
   const result = await opencodeRequest(`/session/${encodeURIComponent(session.id)}/message`, {
     method: "POST",
@@ -257,7 +265,12 @@ function sendChatSse(res, result) {
 }
 
 function modelInfo(id) {
-  return { id, object: "model", created: 0, owned_by: "fordllm" };
+  const info = { id, object: "model", created: 0, owned_by: "fordllm" };
+  if (UNAVAILABLE_MODELS.includes(id)) {
+    info.available = false;
+    info.status = "unavailable";
+  }
+  return info;
 }
 
 function endpointMatches(method, pathname, endpoint) {

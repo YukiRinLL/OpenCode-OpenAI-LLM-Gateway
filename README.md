@@ -50,7 +50,7 @@ http://127.0.0.1:8000/v1
 {
   "gatewayHost": "127.0.0.1",
   "gatewayPort": 8000,
-  "model": "gpt-5-nano",
+  "model": "claude-haiku-latest",
   "opencodePort": 4097,
   "reuseOpenCode": true
 }
@@ -59,7 +59,7 @@ http://127.0.0.1:8000/v1
 - `gatewayHost`：网关监听地址。
 - `gatewayPort`：OpenAI 兼容网关端口，默认 `8000`。
 - `gateway.key`：外部客户端访问网关时使用的 Bearer token，不是 FordLLM API key。文件不存在或为空时，网关首次启动会生成一个新的随机密钥；之后每次启动都会复用该文件中的密钥。
-- `model`：默认模型，当前为 `gpt-5-nano`。
+- `model`：默认模型，当前为 `claude-haiku-latest`。
 - `opencodePort`：网关启动的本机 OpenCode server 端口，默认 `4097`。
 - `reuseOpenCode`：为 `true` 时，如果 `opencodePort` 已有 OpenCode server 监听，网关直接复用它。
 
@@ -68,8 +68,30 @@ http://127.0.0.1:8000/v1
 ```text
 Base URL: http://127.0.0.1:8000/v1
 API Key: gateway.key 文件中的内容
-Model: gpt-5-nano
+Model: claude-haiku-latest
 ```
+
+## 模型列表
+
+可用模型列表通过 `opencode models fordllm` 获取，并逐个发送实际请求验证（2026-12-15）。
+
+可用：
+
+```text
+claude-haiku-latest   claude-sonnet-latest   fordllm-claude-latest
+deepseek              glm                     glm-flash
+gemini-flash-latest   gemini-flash-lite-latest   gemini-pro-latest
+gpt-luna              gpt-sol                 gpt-terra
+meta-latest           mistral-latest          qwen-latest
+```
+
+不可用（仍保留在 `/v1/models` 中，带有 `"available": false`、`"status": "unavailable"` 标记，调用时返回 `model_not_found`）：
+
+```text
+gpt-5   gpt-5-mini   gpt-5-nano   gemma
+```
+
+模型变动后请重新执行 `opencode models fordllm` 并更新 `fordllm-openai-gateway.js` 中的 `AVAILABLE_MODELS` / `UNAVAILABLE_MODELS`。
 
 不要在 Base URL 后重复添加 `/chat/completions`。OpenAI 客户端会自动拼接接口路径。
 
@@ -114,7 +136,7 @@ GET/POST/DELETE /v1/assistants       Assistants
 
 ### 无法连接 FordLLM
 
-确认本机已连接 Ford 网络或 VPN，并且 OpenCode 可以正常使用 `fordllm/gpt-5-nano`。
+确认本机已连接 Ford 网络或 VPN，并且 OpenCode 可以正常使用 `fordllm/claude-haiku-latest`。
 
 ### `opencode` 命令找不到
 
